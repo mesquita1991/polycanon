@@ -2,6 +2,7 @@
 """Pinned acquisitions, license gates, longitudinal receipts and conservative collation."""
 import argparse,csv,datetime,hashlib,json,os,pathlib,re,subprocess,tempfile,unicodedata,xml.etree.ElementTree as ET
 from collections import Counter,defaultdict
+import philology_v09 as ph
 P=pathlib.Path(__file__).resolve().parents[1]
 def load(p):return json.loads(p.read_text(encoding='utf-8'))
 def save(p,x):
@@ -81,7 +82,7 @@ def main():
         assert len(set(shuffle(range(878),20261202)[:240]))==240
         assert safe_words([ET.fromstring('<ab><app><w>x</w></app></ab>')])[0] is None
         assert safe_words([ET.fromstring('<ab><w>α</w><lb/><w>β</w></ab>')])[0]==['α','β']
-        print('8 self-tests passed');return
+        print('8 self-tests passed');ph.self_test();return
     if args.vault and not args.noncommercial:p.error('vault requires explicit --noncommercial confirmation')
     if args.vault and args.vault.resolve().is_relative_to(P):p.error('vault must be outside public repository')
     inv=load(P/'protocol/inventory.json');a=load(P/'results/bezae_acquisition_v061.json')
@@ -138,6 +139,7 @@ def main():
             verify(b,'11e232c7ab1b4955b6a982e9c2e7087ac7962083')
             r['files'].append(receipt(path,b,h,'transient'));contents['sbl']=b
         for k,f in [('stephens',stephens),('bezae',bezae),('sinaiticus',sinai),('sblgnt_john',sbl)]:source(k,f)
+        report['external_v09']={'vatican':ph.vatican(),'qumran':ph.qumran(t,fetch_tree,git,read_tree,receipt)}
     if 'sbl' in contents and 'bezae' in contents:
         try:
             root=ET.fromstring(contents['sbl']);frame=[];ed={};key=None
@@ -167,6 +169,7 @@ def main():
                 a1,reason=safe_words(idx.get(id,[]));b1,reason2=safe_words(si.get(id,[])) if si else (None,si_status)
                 rows.append({'order':i,'locus':'John '+k,'bezae_eligibility':reason,'sinai_eligibility':reason2,'bezae_vs_sbl':compare(a1,ed[k]),'bezae_vs_sinai':compare(a1,b1),'stephens_vs_sbl':compare(tr.get(k),ed[k])})
             pairs=['bezae_vs_sbl','bezae_vs_sinai','stephens_vs_sbl']
+            report['philology_v09']=ph.analyse(contents,draw,ed,idx)
             report['sample']={'status':'verified_prefix','frame_n':len(frame),'n':len(rows),'seed':20261202,'legacy_prefix_n':len(old),'sinai_schema':si_status,'sinai_exact_markers':len(si or {}),'counts':{p:dict(Counter(x[p]['status'] for x in rows)) for p in pairs},'rows':rows,'scope':'Conservative encoded-word comparison, not diplomatic identity or semantic significance. No source text redistributed.'}
         except Exception as e:report['sample']={'status':'error','error_type':type(e).__name__}
     report['metrics']={'manuscripts_acquired_this_run':sum(r.get('kind')=='manuscript' and r['status']=='verified' for r in report['sources'].values()),'verified_files_this_run':sum(len(r['files']) for r in report['sources'].values() if r['status']=='verified'),'public_archive_files':sum(f['storage']=='public_archive' for r in report['sources'].values() if r['status']=='verified' for f in r['files']),'local_vault_files':sum(f['storage']=='local_vault' for r in report['sources'].values() if r['status']=='verified' for f in r['files']),'sample_n':report['sample'].get('n',0)}
@@ -176,6 +179,8 @@ def main():
         save(P/'results/incremental_latest.json',report)
         if run and run.isdigit() and attempt.isdigit():
             hist={k:v for k,v in report.items() if k!='sample'};hist['sample']={k:v for k,v in report['sample'].items() if k!='rows'}
+            if 'philology_v09' in hist:hist['philology_v09']={k:v for k,v in hist['philology_v09'].items() if k not in ('rows','candidates')}
+            if 'external_v09' in hist:hist['external_v09']={k:{a:b for a,b in v.items() if a!='files'} for k,v in hist['external_v09'].items()}
             save(P/'results/history'/f'{run}-{attempt}.json',hist)
     print(json.dumps({'metrics':report['metrics'],'sources':{k:v['status'] for k,v in report['sources'].items()},'sample':{k:v for k,v in report['sample'].items() if k!='rows'}},ensure_ascii=False))
 if __name__=='__main__':main()

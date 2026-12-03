@@ -15,13 +15,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: write
       pages: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - name: Install Text-Fabric for Qumran (optional)
+        run: python3 -m pip install text-fabric
+        continue-on-error: true
       - name: Test conservative collation
         run: python3 site/incremental.py --self-test
       - name: Acquire pinned sources and record audit
@@ -41,7 +44,7 @@ jobs:
       - name: Check all pages and no corpus redistribution
         run: |
           python3 -m json.tool _site/data/snapshot.json > /dev/null
-          test "$(find _site -maxdepth 1 -name '*.html' | wc -l)" -eq 6
+          test "$(find _site -maxdepth 1 -name '*.html' | wc -l)" -eq 7
           test -z "$(find _site -type f -name '*.xml')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
