@@ -1,0 +1,4 @@
+corpora/
+__pycache__/
+*.pyc
+*.part

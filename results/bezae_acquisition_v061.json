@@ -1,0 +1,34 @@
+{
+  "witness": "GA 05 / Cambridge UL MS Nn.2.41",
+  "repository": "https://github.com/itsee-birmingham/codex-bezae",
+  "license": "CC BY-NC-SA 3.0",
+  "attribution": "IGNTP and Cambridge University Digital Library, 2012, with subsequent revisions",
+  "retrieval": "GitHub API UTF-8; recalculated Git blob SHA-1; full contents transient in connector execution, not persisted",
+  "hash_self_test_abc": {
+    "sha1": "a9993e364706816aba3e25717850c26c9cd0d89d",
+    "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  "files": [
+    {
+      "path": "Bezae-Greek.xml",
+      "bytes": 3087767,
+      "git_blob_sha1": "fd64e6302e3ec9a567d8189011f429b1efae2f34",
+      "sha256": "494725684d6211acda3d4abcb147054cc54c26e22d76b3552170eea94e8b0256",
+      "git_blob_verified": true,
+      "persisted": false
+    },
+    {
+      "path": "Bezae-Latin.xml",
+      "bytes": 2447611,
+      "git_blob_sha1": "75b9d64eb71c1555f390b18bcbc146b44e796f34",
+      "sha256": "3c7958a7ebfa5f8ee36a9b478dc6a7afd08acceec54c4ac2fd9391fb96d1ebdf",
+      "git_blob_verified": true,
+      "persisted": false
+    }
+  ],
+  "manifest": "https://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041",
+  "manifest_read_remotely": true,
+  "manifest_persisted": false,
+  "visual_verified": false,
+  "independent_review": false
+}

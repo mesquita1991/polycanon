@@ -1,0 +1,65 @@
+[
+  {
+    "dossier": "John 7:53-8:11",
+    "folio": "133v",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/236",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/236",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-001-00236.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "John 7:53-8:11",
+    "folio": "134r",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/237",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/237",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-001-00237.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "John 7:53-8:11",
+    "folio": "134v",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/238",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/238",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-001-00238.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "John 7:53-8:11",
+    "folio": "135r",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/239",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/239",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-001-00239.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "Mark 16:9-20",
+    "folio": "347v",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/675",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/675",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-002-00348.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "Mark 16:9-20",
+    "folio": "348r",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/676",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/676",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-002-00349.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  },
+  {
+    "dossier": "Mark 16:9-20",
+    "folio": "348v",
+    "canvas": "http://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041/canvas/677",
+    "viewer": "https://cudl.lib.cam.ac.uk/view/MS-NN-00002-00041/677",
+    "image_service": "https://images.lib.cam.ac.uk/iiif/MS-NN-00002-00041-002-00350.jp2",
+    "image_downloaded": false,
+    "visual_review": false
+  }
+]

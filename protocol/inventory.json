@@ -1,0 +1,39 @@
+{
+  "sblgnt": {
+    "repository": "Faithlife/SBLGNT",
+    "revision": "d7f35adca9ec410e1d1499c63b4dd989d76c8d4d",
+    "directory": "data/sblgnt/xml",
+    "books": "1Cor 1John 1Pet 1Thess 1Tim 2Cor 2John 2Pet 2Thess 2Tim 3John Acts Col Eph Gal Heb Jas John Jude Luke Mark Matt Phil Phlm Rev Rom Titus",
+    "extension": ".xml",
+    "auxiliary": [
+      "sblgnt.xml"
+    ]
+  },
+  "oshb": {
+    "repository": "openscriptures/morphhb",
+    "revision": "db6c5c9b46b8f39346f10915ddb1a70dcd429901",
+    "directory": "wlc",
+    "books": "1Chr 1Kgs 1Sam 2Chr 2Kgs 2Sam Amos Dan Deut Eccl Esth Exod Ezek Ezra Gen Hab Hag Hos Isa Jer Job Joel Jonah Josh Judg Lam Lev Mal Mic Nah Neh Num Obad Prov Ps Ruth Song Zech Zeph",
+    "extension": ".xml",
+    "auxiliary": [
+      "VerseMap.xml"
+    ]
+  },
+  "stephens": {
+    "repository": "byztxt/greektext-stephens",
+    "revision": "4314af2042d9e77b2ce5c1c86d0c49325dd81684",
+    "directory": "textonly/unicode",
+    "books": "1CO 1JO 1PE 1TH 1TI 2CO 2JO 2PE 2TH 2TI 3JO AC COL EPH GA HEB JAS JOH JUDE LU MR MT PHM PHP RE RO TIT",
+    "extension": ".txt",
+    "auxiliary": []
+  },
+  "sinaiticus_v195": {
+    "repository": "itsee-birmingham/codex-sinaiticus",
+    "revision": "af1633b5102cbe6200e79053cc618ac447e1bb16",
+    "file": "sinaiticus_full_v195.xml",
+    "size": 51914270,
+    "git_blob_sha1": "29cc37dcaa2216d16a5a6945c05e5813e147fb96",
+    "license": "CC BY-NC-SA 3.0",
+    "note": "README says v1.94; filename v1.95; verify internal version"
+  }
+}

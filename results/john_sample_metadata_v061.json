@@ -1,0 +1,15 @@
+{
+  "frame": "unique verse-number id attributes matching John chapter:verse in SBLGNT John.xml, in file order",
+  "frame_n": 878,
+  "sbl_revision": "d7f35adca9ec410e1d1499c63b4dd989d76c8d4d",
+  "sbl_git_blob_reported": "11e232c7ab1b4955b6a982e9c2e7087ac7962083",
+  "bezae_git_blob_verified": "fd64e6302e3ec9a567d8189011f429b1efae2f34",
+  "seed": 20261202,
+  "algorithm": "descending Fisher-Yates; uint32 LCG state = (1664525*state+1013904223) mod 2^32; rejection before modulus; first 60",
+  "counts": {
+    "one_block_layer_unreviewed": 48,
+    "supplement": 3,
+    "no_exact_marker": 9
+  },
+  "scope": "marker availability only; not diplomatic identity, semantic agreement or manuscript omission; no generalization beyond frame; one deterministic pseudorandom draw"
+}
