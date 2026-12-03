@@ -9,3 +9,6 @@ Portal: https://mesquita1991.github.io/polycanon/
 
 ## v0.9 — adaptadores e adjudicação
 Perfil adicional de primeira mão (não substitui as contagens v0.8): seleciona orig/firsthand, conserva indicadores de correções, reconhece quebras de palavra e expansões explícitas, exclui ambiguidades. Não utiliza norm editorial. GA 01 usa identificadores V-B36K…-36-JOHN. NTVMR GA 03 é consultado por loci e manifesto IIIF, sem espelhar imagens ou transcrições. Qumran: ETCBC/Abegg em revisão fixada, features verificadas e localização pelo Text-Fabric; sinais reconstruídos/incertos são discriminados. Sem conclusão semântica automática, nem substituição de revisão independente. Dados licenciados permanecem transitórios; somente metadados, contagens e âncoras são públicos. A versão do Text-Fabric efetivamente usada é registrada.
+
+### v0.9.1 — correções verificadas no primeiro processamento
+O código Isa do Text-Fabric é Is. O tratamento de quebras internas agora descarta apenas espaços de formatação adjacentes a marcadores explícitos. Mantém exclusão de abreviaturas e lacunas não resolvidas. A comparação v2 é identificada separadamente da v1. Registro inicial de João 1:18 em protocol/adjudication_v091.json, não independente; o copyright vazio do INTF não resolve a licença. Text-Fabric fixado em 13.1.2.

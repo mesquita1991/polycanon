@@ -1,0 +1,48 @@
+{
+  "id": "GA01-JOHN-1-18-v1",
+  "dossier": "jo-1-18",
+  "passage": "João 1:18",
+  "witness": "GA 01",
+  "source": "https://github.com/itsee-birmingham/codex-sinaiticus/blob/af1633b5102cbe6200e79053cc618ac447e1bb16/sinaiticus_full_v195.xml",
+  "source_sha256": "b676767c4511ff71393ade69cc6049e2731c235c1a08e7e106f45f00a6dd7233",
+  "source_xml_id": "V-B36K1V18-36-JOHN",
+  "source_lines": "98020–98135 (intervalo de recuperação; bloco identificado por xml:id)",
+  "anchors": [
+    "Q80-1r-2-36",
+    "Q80-1r-2-37",
+    "Q80-1r-2-38",
+    "Q80-1r-2-39",
+    "Q80-1r-2-40"
+  ],
+  "viewer": "https://www.codexsinaiticus.org/en/manuscript.aspx?__VIEWSTATEGENERATOR=01FB804F&book=36&lid=en&side=r&zoomSlider=0",
+  "reviewer": "análise assistida por IA, não independente",
+  "status": "provisional_transcription_review",
+  "findings": [
+    {
+      "unit": "Substantivo após μονογενής",
+      "layer": "primeira mão; sem app local",
+      "finding": "Nomen sacrum θϲ (com sobrelinha), codificado como abreviação; expansão θεός. Não equivale à forma υἱός.",
+      "classification": "variação lexical potencialmente semântica",
+      "limit": "A expansão é interpretação da abreviação; a imagem ainda não foi conferida."
+    },
+    {
+      "unit": "Artigo anterior a μονογενής",
+      "layer": "orig firsthand vazio; corr ca",
+      "finding": "A camada ca acrescenta ο; não é a substituição Deus/Filho.",
+      "classification": "variação sintática",
+      "limit": "Relação temporal baseada no atributo de mão da edição."
+    },
+    {
+      "unit": "Artigo e particípio após θϲ",
+      "layer": "orig firsthand vazio; corr S1",
+      "finding": "A camada S1 acrescenta ο ων, separado do texto original.",
+      "classification": "variação sintático-textual",
+      "limit": "Não inferir cronologia relativa das mãos além do XML."
+    }
+  ],
+  "semantic_review": "preliminar; não adjudicação independente",
+  "visual_review": false,
+  "independent_review": false,
+  "closed": false,
+  "license_note": "Análise descritiva própria; não reproduz o XML nem o fac-símile."
+}

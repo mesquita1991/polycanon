@@ -20,10 +20,17 @@ def surface(w):
     for c in w:
         t=tag(c)
         if t=='lb' and c.get('break')=='no' or t=='note' and c.get('type')=='hyphen':pass
+        elif t=='seg' and c.get('type')=='margin' and not any(tag(x) in {'gap','unclear','damage','supplied'} for x in c.iter()):flags.append('word_margin_excluded')
         elif t=='ex' and not len(c) and c.text:
             s+=c.text;flags.append('explicit_expansion')
         else:return None,['unresolved_word_markup:'+t]
-        s+=c.tail or ''
+        # Newline indentation after inline physical milestones is XML formatting,
+        # not a space within the inscribed word. Reject genuine ambiguous content.
+        tail=c.tail or ''
+        if t=='lb' and c.get('break')=='no' or t=='note' and c.get('type')=='hyphen':
+            s+=tail.strip()
+        elif tail.strip():s+=tail
+        
     s=s.strip()
     if not s or s=='⸆':return '',flags+['encoded_empty']
     if not all(c.isalpha() or unicodedata.combining(c) or c in '’ʼ᾿' for c in s):return None,['nonletter_word']
@@ -104,7 +111,7 @@ def vatican():
             has_id=bool(re.search(r'(?<!\d)20003(?!\d)|Vatican|Vat\.?\s*gr\.?\s*1209',identity,re.I))
             verses=[e for e in root.iter() if tag(e)=='ab'];words=sum(tag(e)=='w' for e in root.iter())
             out=receipt(b,url,'targeted_tei_response')
-            out.update(identity_confirmed=has_id,verse_blocks=len(verses),words=words,requested_locus=q,status='identified_transcription_response' if has_id and verses and words else 'unverified_response')
+            out.update(identity_confirmed=has_id,verse_blocks=len(verses),words=words,verse_markers=[{'n':e.get('n'),'xml_id':e.get(XMLID)} for e in verses],page_markers=[{'n':e.get('n'),'xml_id':e.get(XMLID),'facs':e.get('facs')} for e in root.iter() if tag(e)=='pb'],requested_locus=q,status='identified_transcription_response' if has_id and verses and words else 'unverified_response')
             return out
         except Exception as e:return {'requested_locus':q,'url':url,'status':'error','error_type':type(e).__name__}
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:r['targets']=list(pool.map(acquire,queries))
@@ -112,7 +119,7 @@ def vatican():
     r['status']='partial_targeted_transcriptions' if r['files'] else 'not_verified'
     try:
         url=VATICAN_API+'?docID=20003&getCopyright=true';b=download(url,1_000_000)
-        r['copyright_response']=receipt(b,url,'copyright_metadata')
+        r['copyright_response']={**receipt(b,url,'copyright_metadata'),'status':'received_unassessed' if b.strip() else 'empty_response_license_unresolved'}
     except Exception as e:r['copyright_response']={'status':'error','error_type':type(e).__name__}
     try:
         b=download(VATICAN_IIIF,20_000_000);j=json.loads(b)
@@ -153,7 +160,8 @@ def qumran(t,fetch_tree,git,read_tree,receipt_fn):
             matches=defaultdict(list)
             for w in F.otype.s('word'):
                 ref=(str(F.book.v(w)),str(F.chapter.v(w)),str(F.verse.v(w)))
-                if ref not in {('Isa','53','11'),('Deut','32','8')}:continue
+                if ref not in {('Is','53','11'),('Deut','32','8')}:continue
+                if ref[0]=='Is':ref=('Isa',ref[1],ref[2])
                 parents=L.u(w,otype='scroll')
                 if len(parents)!=1:continue
                 sc=str(F.scroll.v(parents[0])); lines=L.u(w,otype='line')
@@ -167,7 +175,8 @@ def qumran(t,fetch_tree,git,read_tree,receipt_fn):
                 # Evidence flag only: do not redistribute licensed transcriptions.
                 clean=[x for x in words if not x[2]]
                 norm=[nrm(x[1]) for x in clean]
-                flags={'unflagged_light_token': 'אור' in norm} if ref[0]=='Isa' else {'unflagged_israel_token':'ישראל' in norm,'unflagged_elohim_token':'אלהים' in norm,'unflagged_el_token':'אל' in norm}
+                all_norm=[nrm(x[1]) for x in words]
+                flags={'unflagged_light_token': 'אור' in norm,'light_token_including_flagged':'אור' in all_norm} if ref[0]=='Isa' else {'unflagged_israel_token':'ישראל' in norm,'unflagged_elohim_token':any(k in norm for k in ('אלהים','אלוהים')),'unflagged_el_token':'אל' in norm,'elohim_token_including_flagged':any(k in all_norm for k in ('אלהים','אלוהים')),'el_token_including_flagged':'אל' in all_norm}
                 r['loci'].append({'locus':':'.join(ref),'scroll':sc,'word_nodes':len(rows),'unflagged_nonempty_words':len(clean),'flagged_words':sum(x[2] for x in rows),'anchors':list({json.dumps(a,ensure_ascii=False,sort_keys=True):a for x in rows for a in x[3]}.values()),'candidate_flags':flags,'visual_review':False,'independent_review':False})
             r['locus_status']='mapped' if r['loci'] else 'no_exact_locus'
         except Exception as e:r['locus_status']='error';r['locus_error']=type(e).__name__
@@ -182,9 +191,12 @@ def self_test():
     assert layer([ET.fromstring('<ab><app><rdg type="corr" hand="ca"><w>α</w></rdg></app></ab>')],'sinai')['status']=='not_comparable'
     assert compare(['ϲου'],['σου'])['status']=='normalized_equal' and not compare(['ϲου'],['σου'])['encoded_word_equal']
     assert compare(['α'],['β'])['semantic']=='pending'
-    print('6 v0.9 self-tests passed')
+    assert surface(ET.fromstring('<w>δε<note type="hyphen"/>\n<lb break="no"/>κα</w>'))[0]=='δεκα'
+    assert surface(ET.fromstring('<w>δε<lb break="no"/>\n  κα</w>'))[0]=='δεκα'
+    assert surface(ET.fromstring('<w>δε κα</w>'))[0] is None
+    print('9 v0.9.1 self-tests passed')
 def analyse(contents,draw,ed,idx):
-    report={'status':'not_run','profile':'firsthand-explicit-expansion-v1','sample_n':len(draw),'semantic':'unreviewed','diplomatic':'unreviewed','rows':[]}
+    report={'status':'not_run','profile':'firsthand-explicit-expansion-v2','sample_n':len(draw),'semantic':'unreviewed','diplomatic':'unreviewed','rows':[]}
     if 'sinai' not in contents:return report
     root=ET.fromstring(contents['sinai']);sidx=sinai_index(root)
     edition=[e.get('n') for e in root.iter() if tag(e)=='edition']

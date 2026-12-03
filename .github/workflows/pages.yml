@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Text-Fabric for Qumran (optional)
-        run: python3 -m pip install text-fabric
+        run: python3 -m pip install text-fabric==13.1.2
         continue-on-error: true
       - name: Test conservative collation
         run: python3 site/incremental.py --self-test
