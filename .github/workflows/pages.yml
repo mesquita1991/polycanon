@@ -15,15 +15,33 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+      - name: Test conservative collation
+        run: python3 site/incremental.py --self-test
+      - name: Acquire pinned sources and record audit
+        run: python3 site/incremental.py
+      - name: Persist public-domain edition and metadata history
+        run: |
+          git config user.name "polycanon-audit[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/incremental_latest.json results/history
+          if [ -d archive/stephens ]; then git add archive/stephens; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Record incremental evidence audit [skip ci]"
+            git push origin HEAD:main
+          fi
       - name: Build and validate evidence snapshot
         run: python3 site/build.py --audit
       - name: Check all pages and no corpus redistribution
         run: |
           python3 -m json.tool _site/data/snapshot.json > /dev/null
-          test "$(find _site -maxdepth 1 -name '*.html' | wc -l)" -eq 5
+          test "$(find _site -maxdepth 1 -name '*.html' | wc -l)" -eq 6
           test -z "$(find _site -type f -name '*.xml')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
