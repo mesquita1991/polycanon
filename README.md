@@ -1,4 +1,4 @@
-# Polycanon v0.6.1 — experimental
+# Polycanon — plataforma experimental v0.7
 
 Infraestrutura de crítica textual, proveniência documental e auditoria reproduzível das Escrituras. **Não certificada.**
 
@@ -28,3 +28,7 @@ Para recuperar os dois XML do Bezae em um ambiente com Git, Python 3 e rede: `py
 Os XML do Bezae (IGNTP / Cambridge University Digital Library) são CC BY-NC-SA 3.0. Este repositório não redistribui os XML nem as imagens institucionais. Direitos das fontes permanecem com seus titulares. Não foi atribuída licença geral ao código sem autorização expressa do proprietário.
 
 Esta publicação inicial é um recorte documental do pacote local v0.6.1, não um espelho integral do ZIP legado. Não constitui uma edição bíblica certificada nem uma revisão independente.
+
+## Plataforma científica
+
+[Portal GitHub Pages](https://mesquita1991.github.io/polycanon/) · [Automação e reprodução](site/README.md) · [Execuções](https://github.com/mesquita1991/polycanon/actions). A v0.7 preserva os resultados científicos da v0.6.1 e acrescenta interface, auditoria automática e snapshot verificável; não encerra dossiês.

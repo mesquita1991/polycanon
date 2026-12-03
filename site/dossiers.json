@@ -1,0 +1,60 @@
+[
+  {
+    "id": "mt-6-13",
+    "label": "Mateus 6:13",
+    "topic": "Doxologia do Pai-Nosso",
+    "status": "open",
+    "finding": "GA 05, f. 16v, linhas 12–14: doxologia ausente no bloco transcrito; nota marginal distinta. Sem conferência visual."
+  },
+  {
+    "id": "mc-16",
+    "label": "Marcos 16:9–20",
+    "topic": "Final longo",
+    "status": "open",
+    "key": "Mark 16:9-20",
+    "finding": "GA 05: 16:15 atravessa a fronteira entre a mão original e o suplemento; não atribuir todo o final à mão original."
+  },
+  {
+    "id": "jo-1-18",
+    "label": "João 1:18",
+    "topic": "Deus ou Filho unigênito",
+    "status": "open",
+    "finding": "GA 05: marcador exato não localizado; leitura não atribuível."
+  },
+  {
+    "id": "jo-7-53",
+    "label": "João 7:53–8:11",
+    "topic": "Perícope da adúltera",
+    "status": "open",
+    "key": "John 7:53-8:11",
+    "finding": "GA 05: extremos transcritos confirmados; não houve colação integral dos versículos."
+  },
+  {
+    "id": "at-8-37",
+    "label": "Atos 8:37",
+    "topic": "Confissão batismal",
+    "status": "open",
+    "finding": "GA 05: lacuna material registrada em 8:29; não inferir omissão textual."
+  },
+  {
+    "id": "1jo-5-7",
+    "label": "1 João 5:7–8",
+    "topic": "Comma Johanneum",
+    "status": "open",
+    "finding": "Cadeia documental manuscrita ainda pendente."
+  },
+  {
+    "id": "is-53-11",
+    "label": "Isaías 53:11",
+    "topic": "Presença de luz",
+    "status": "open",
+    "finding": "Cadeia documental manuscrita ainda pendente."
+  },
+  {
+    "id": "dt-32-8",
+    "label": "Deuteronômio 32:8",
+    "topic": "Filhos de Deus ou de Israel",
+    "status": "open",
+    "finding": "Cadeia documental manuscrita ainda pendente."
+  }
+]
