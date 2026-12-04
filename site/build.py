@@ -11,6 +11,7 @@ def check(ok,msg):
 def dump(p,x): p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n')
 parser=argparse.ArgumentParser();parser.add_argument('--audit',action='store_true');args=parser.parse_args()
 a=read('results/bezae_acquisition_v061.json');c=read('results/bezae_canvases_v061.json');m=read('results/john_sample_metadata_v061.json');inv=read('protocol/inventory.json');d=read('site/dossiers.json')
+facsimiles=read('protocol/facsimile_mappings_v010.json');review_protocol=read('protocol/review_v010.json')
 with (P/'results/john_probability_sample_v061.csv').open(newline='') as f: sample=list(csv.DictReader(f))
 counts=Counter(x['marker_status'] for x in sample)
 check(dict(counts)==m['counts'],'CSV counts inconsistent')
@@ -40,10 +41,10 @@ commit=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse
 run=os.environ.get('GITHUB_RUN_ID','')
 if O.exists(): shutil.rmtree(O)
 O.mkdir(); (O/'data').mkdir()
-sources=['results/bezae_acquisition_v061.json','results/bezae_canvases_v061.json','results/bezae_findings_v061.md','results/john_probability_sample_v061.csv','results/john_sample_metadata_v061.json','protocol/inventory.json','protocol/validation.md','site/dossiers.json']
+sources=['results/bezae_acquisition_v061.json','results/bezae_canvases_v061.json','results/bezae_findings_v061.md','results/john_probability_sample_v061.csv','results/john_sample_metadata_v061.json','protocol/inventory.json','protocol/validation.md','protocol/facsimile_mappings_v010.json','protocol/review_v010.json','site/dossiers.json']
 manifest={p:hashlib.sha256((P/p).read_bytes()).hexdigest() for p in sources}
 for p in sources: shutil.copyfile(P/p,O/'data'/pathlib.Path(p).name)
-dump(O/'data/snapshot.json',{'version':'0.9.1-experimental','generated_at':stamp,'commit':commit,'run_id':run,'metrics':metrics,'upstream_audit':audit,'source_sha256':manifest})
+dump(O/'data/snapshot.json',{'version':'0.10-experimental','generated_at':stamp,'commit':commit,'run_id':run,'metrics':metrics,'upstream_audit':audit,'source_sha256':manifest})
 repo='https://github.com/mesquita1991/polycanon'
 nav=[('index.html','Visão geral'),('dossiers.html','Dossiês'),('sample.html','Amostra'),('evidence.html','Evidências'),('method.html','Método'),('incremental.html','Aquisição e histórico'),('philology.html','Colação filológica')]
 def link(url,label):return '<a href="'+esc(url)+'">'+esc(label)+'</a>'
@@ -51,7 +52,7 @@ def table(headers,rows):
     return '<div class="scroll"><table><thead><tr>'+''.join('<th scope="col">'+esc(h)+'</th>' for h in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+v+'</td>' for v in row)+'</tr>' for row in rows)+'</tbody></table></div>'
 def page(name,title,body):
     n=''.join('<a '+('aria-current="page" ' if href==name else '')+'href="'+href+'">'+label+'</a>' for href,label in nav)
-    s='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Polycanon: crítica textual e proveniência documental das Escrituras."><title>'+esc(title)+' | Polycanon</title><link rel="stylesheet" href="style.css"><script defer src="filter.js"></script></head><body><a class="skip" href="#main">Ir ao conteúdo</a><header><div class="brand">POLYCANON <small>v0.9.1 experimental</small></div><nav aria-label="Navegação">'+n+'</nav></header><main id="main"><p class="eyebrow">CRÍTICA TEXTUAL / PROVENIÊNCIA</p><h1>'+esc(title)+'</h1>'+body+'</main><footer>Experimental · '+link(repo+'/commit/'+commit,commit[:12])+' · '+esc(stamp)+' · '+link('data/snapshot.json','Snapshot JSON')+' · '+link(repo,'GitHub')+'</footer></body></html>'
+    s='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | Polycanon</title><link rel="stylesheet" href="style.css"><script defer src="filter.js"></script></head><body><a class="skip" href="#main">Ir ao conteúdo</a><header><div class="brand">POLYCANON <small>v0.10 experimental</small></div><nav aria-label="Navegação">'+n+'</nav></header><main id="main"><p class="eyebrow">CRÍTICA TEXTUAL / PROVENIÊNCIA</p><h1>'+esc(title)+'</h1>'+body+'</main><footer>Experimental · '+link(repo+'/commit/'+commit,commit[:12])+' · '+esc(stamp)+' · '+link('data/snapshot.json','Snapshot JSON')+' · '+link(repo,'GitHub')+'</footer></body></html>'
     (O/name).write_text(s,encoding='utf-8')
 def cards(items):return '<div class="cards">'+''.join('<article><strong>'+esc(v)+'</strong><span>'+esc(k)+'</span></article>' for k,v in items)+'</div>'
 page('index.html','Observatório de evidências','<p class="lead">A integridade histórica das Escrituras exige preservar sua diversidade textual, não suprimi-la em favor de uma uniformidade retrospectiva.</p><p class="notice">Não certificado. Recuperação em transcrição não equivale a conferência visual. Nenhum dossiê encerrado.</p>'+cards([('Dossiês fechados',str(metrics['closed'])+'/'+str(metrics['dossiers'])),('Testemunhos em transcrição transitória',metrics['witnesses_transient']),('Arquivos com hash histórico verificado',metrics['files_verified_historical']),('Bytes historicamente processados',metrics['bytes_historical']),('Canvases IIIF vinculados',metrics['canvases']),('Originais persistidos',metrics['persisted']),('Conferências visuais',metrics['visual_reviews']),('Revisões independentes',metrics['independent_reviews']),('Unidades sorteadas',metrics['sample_n']),('Livros inventariados (não adquiridos)',metrics['inventoried_books'])])+'<h2>Auditoria automatizada</h2><p>Rechecagem dos blobs de origem nesta execução: <strong>'+esc(audit['status'])+'</strong>. Não altera os indicadores de validação humana. '+link('data/snapshot.json','Ver recibo e hashes')+'. '+(link(repo+'/actions/runs/'+run,'Execução CI') if run else 'Build local')+'</p><h2>Trilhas</h2><div class="cards">'+''.join('<article>'+link(href,label)+'</article>' for href,label in nav[1:])+'</div>')
@@ -82,8 +83,8 @@ if inc_path.exists():
     page('incremental.html','Aquisição, comparação e histórico',body)
 else:page('incremental.html','Aquisição, comparação e histórico','<p>Recibo incremental ainda não disponível.</p>')
 if inc_path.exists():
-    ph=inc.get('philology_v09',{});ext=inc.get('external_v09',{})
-    body='<p class="notice">Perfil v0.9: seleção explícita da primeira mão; expansões marcadas; sigma lunar normalizado somente na camada lexical. Não equivale a identidade diplomática nem adjudicação semântica.</p><p>'+link('data/incremental_latest.json','Recibo e registros por locus')+'</p>'
+    ph=inc.get('philology_v09',{});ext=inc.get('external_v09',{});ext10=inc.get('external_v10',{})
+    body='<p class="notice">v0.10 mantém a grafia diplomática e a expansão lexical em camadas distintas. Concordância normalizada, identidade diplomática e interpretação semântica continuam separadas.</p><p>'+link('data/incremental_latest.json','Recibo e registros por locus')+'</p>'
     body+=cards([('Marcadores exatos de João no Sinaítico',ph.get('exact_john_markers',0)),('Amostra',ph.get('sample_n',0)),('Estado',ph.get('status','pendente'))])
     body+=table(['Par','Contagens'],[[esc(k),esc(json.dumps(v,ensure_ascii=False))] for k,v in ph.get('counts',{}).items()])
     body+='<h2>Adjudicação filológica: fila documentada</h2><p>Identificação de loci e camadas na transcrição institucional; segunda leitura real e fac-símile pendentes.</p>'+table(['Testemunho','XML ID','Linhas','Correções'],[[esc(x['witness']),esc(x['xml_id']),esc(', '.join(x['anchors'])),esc(x['correction_sites'])] for x in ph.get('candidates',[])])
@@ -94,6 +95,23 @@ if inc_path.exists():
     shutil.copyfile(P/'protocol/adjudication_v091.json',O/'data/adjudication_v091.json')
     body+='<h2>Primeira análise filológica documentada</h2><p>'+esc(adjudication['passage'])+' · '+esc(adjudication['witness'])+' · '+esc(adjudication['status'])+' · '+link(adjudication['source'],'XML fixado')+' · '+link(adjudication['viewer'],'Visualizador institucional')+' · '+link('data/adjudication_v091.json','Registro estruturado')+'</p>'
     body+=table(['Unidade','Camada','Interpretação provisória','Limite'],[[esc(x['unit']),esc(x['layer']),esc(x['finding']),esc(x['limit'])] for x in adjudication['findings']])
+    ns=ph.get('nomina_sacra',{})
+    body+='<h2>Nomina sacra: grafia e expansão em camadas separadas</h2><p>Comparação pareada nos mesmos '+esc(ns.get('sample_n',0))+' loci: v0.9.1 com abreviaturas excluídas versus v0.10 com expansão conservadora apenas quando a marca explícita, o lema e a correspondência do TEI coincidem. Nenhuma expansão altera a forma diplomática. Casos ambíguos permanecem excluídos.</p>'+cards([('Comparação v0.9.1',json.dumps(ns.get('baseline_counts',{}),ensure_ascii=False)),('Comparação v0.10',json.dumps(ns.get('v10_counts',{}),ensure_ascii=False)),('Revisão semântica',ns.get('semantic','unreviewed')),('Identidade diplomática',ns.get('diplomatic','unreviewed'))])
+    body+=table(['Testemunho','Forma diplomática','Decisão','Ocorrências','Loci da amostra'],[[esc(x['witness']),'<code>'+esc(x['diplomatic_form'])+'</code>',esc(x['decision']),esc(x['occurrences']),esc(', '.join(x['sample_loci']))] for x in ns.get('inventory',[])])
+    bmap=ext10.get('bezae_canvases',{})
+    body+='<h2>Fac-símiles e canvases: estado da ligação</h2><p>Ligação a registro não equivale a imagem recuperada nem a conferência visual. Manifesto Cambridge: '+esc(bmap.get('status','pendente'))+' ('+esc(bmap.get('verified',0))+'/'+esc(bmap.get('expected',0))+' canvases com identidade e fólio conferidos no manifesto).</p>'+table(['Locus','Fólio','Canvas','Rótulo no manifesto','Estado'],[[esc(x.get('locus')),esc(x.get('folio')),link(x.get('canvas',''),x.get('canvas','')),esc(x.get('manifest_folio')),esc(x.get('mapping_status'))] for x in bmap.get('links',[])])
+    vmap=va.get('iiif',{}).get('mappings',[])
+    body+='<h3>Vaticano: marcadores TEI e manifesto IIIF</h3>'+table(['Locus','Marcador TEI','Canvas IIIF','Fólio do manifesto','Ligação'],[[esc(x.get('locus')),esc(x.get('transcription_page_marker')),link(x.get('canvas_id',''),x.get('canvas_id','')),esc(x.get('folio_label')),esc(x.get('mapping_status'))] for x in vmap])
+    sinai=next((x for x in facsimiles['links'] if 'Sinaiticus' in x['witness']),{})
+    body+='<h3>Sinaítico: âncoras da transcrição</h3><p>Os loci identificados não implicam recuperação da imagem. '+link(sinai.get('viewer',''), 'Abrir visualizador institucional')+' · '+link('data/facsimile_mappings_v010.json','Mapa completo e limites')+'.</p>'+table(['XML ID','Âncoras de fólio/linha','Link','Imagem recuperada','Conferência visual'],[[esc(x['xml_id']),esc(', '.join(x['anchors'])),link(sinai.get('viewer',''),'Visualizador'), 'Não','Não'] for x in ph.get('candidates',[])])
+    ql=qu.get('loci',[]);qrows=[]
+    for x in ql:
+        scroll=x['scroll'];viewer='https://www.deadseascrolls.org.il/explore-the-archive/manuscript/4Q37-1?locale=en_US' if scroll=='4Q37' else ('https://dss.collections.imj.org.il/isaiah' if scroll.lower()=='1qisaa' else 'https://www.deadseascrolls.org.il/explore-the-archive')
+        folio=sorted({str(a['fragment']) for a in x.get('anchors',[])})
+        lines=sorted({str(a['line']) for a in x.get('anchors',[])})
+        qrows.append([esc(x['locus']),esc(scroll),esc(', '.join(folio)),esc(', '.join(lines)),link(viewer,'Catálogo institucional'), 'Não','Não'])
+    body+='<h3>Qumran: rolo, fragmento e linha no corpus</h3><p>Os vínculos ao corpus ETCBC são identificados; o vínculo de cada fragmento do corpus à imagem institucional ainda não foi confirmado.</p>'+table(['Locus','Rolo','Fragmento','Linha(s)','Catálogo','Imagem recuperada','Conferência visual'],qrows)
+    body+='<h2>Revisão independente</h2><p>Estado: '+esc(review_protocol['current_state'])+' · revisões independentes confirmadas: '+esc(review_protocol['independent_review_count'])+'. Não há segundo leitor humano registrado; nenhuma análise é declarada independente.</p><p>'+link('data/review_v010.json','Baixar ficha, critérios, estados e proteção contra autoatribuição')+'</p>'
     page('philology.html','Colação filológica e novos testemunhos',body)
 else:page('philology.html','Colação filológica e novos testemunhos','<p>Recibo v0.9 ainda não disponível.</p>')
 for name in ('style.css','filter.js'):shutil.copyfile(P/'site'/name,O/name)

@@ -25,7 +25,11 @@ def receipt(path,b,h,storage):
     return {'path':path,'bytes':len(b),'git_blob_sha1':h,'sha256':digest(b),'storage':storage}
 def archive(path,b):
     path.parent.mkdir(parents=True,exist_ok=True)
-    if path.exists() and path.read_bytes()!=b:raise ValueError('immutable archive mismatch')
+    if path.exists():
+        existing=path.read_bytes()
+        # Git may check out LF-authored public-domain text with CRLF on Windows.
+        # Accept that working-tree transform without rewriting archived bytes.
+        if existing!=b and existing.replace(b'\r\n',b'\n')!=b:raise ValueError('immutable archive mismatch')
     if not path.exists():
         q=path.with_suffix(path.suffix+'.part');q.write_bytes(b);q.replace(path)
 def tag(e):return e.tag.rsplit('}',1)[-1]
@@ -37,6 +41,36 @@ def index_tei(root):
             k=e.get('n','')
             if re.fullmatch(r'B04K\d+V\d+',k):out[k].append(e)
     return out
+def bezae_canvas_audit():
+    """Check CUDL manifest identity and the catalogue's folio-to-canvas pairs."""
+    manifest='https://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041'
+    rows=load(P/'results/bezae_canvases_v061.json')
+    result={'manifest':manifest,'status':'not_verified','witness_identity':None,'expected':len(rows),
+        'verified':0,'links':[],'image_retrieved':False,'visual_review':False}
+    try:
+        raw=ph.download(manifest,5_000_000);j=json.loads(raw)
+        label=j.get('label','')
+        if 'Codex Bezae' not in label or 'MS Nn.2.41' not in label:raise ValueError('manifest_identity')
+        canvases={str(c.get('@id')):str(c.get('label')) for s in j.get('sequences',[]) for c in s.get('canvases',[])}
+        for row in rows:
+            uri=row['canvas']
+            observed=canvases.get(uri)
+            ok=observed==row['folio']
+            service_info=False
+            info_url=row.get('image_service','').rstrip('/')+'/info.json'
+            try:
+                info=json.loads(ph.download(info_url,1_000_000))
+                service_info=(info.get('@id') or info.get('id','')).rstrip('/')==row['image_service'].rstrip('/')
+            except Exception:pass
+            result['links'].append({'locus':row['dossier'],'folio':row['folio'],'canvas':uri,
+                'manifest_folio':observed,'mapping_status':'linked_verified' if ok else 'folio_or_canvas_mismatch',
+                'link_identity_checked':ok,'image_service_info_url':info_url,
+                'image_service_info_verified':service_info,'image_retrieved':False,'visual_review':False})
+        result.update(witness_identity=label,verified=sum(x['mapping_status']=='linked_verified' for x in result['links']))
+        result['status']='verified' if result['verified']==len(rows) else 'partial_or_mismatch'
+        result['manifest_bytes']=len(raw);result['manifest_sha256']=digest(raw)
+    except Exception as e:result.update(status='error',error_type=type(e).__name__)
+    return result
 def safe_words(blocks):
     if len(blocks)!=1:return None,'missing_or_multiple'
     b=blocks[0]
@@ -140,6 +174,15 @@ def main():
             r['files'].append(receipt(path,b,h,'transient'));contents['sbl']=b
         for k,f in [('stephens',stephens),('bezae',bezae),('sinaiticus',sinai),('sblgnt_john',sbl)]:source(k,f)
         report['external_v09']={'vatican':ph.vatican(),'qumran':ph.qumran(t,fetch_tree,git,read_tree,receipt)}
+        vatican_map=report['external_v09']['vatican'].get('iiif',{}).get('mappings',[])
+        report['external_v10']={'bezae_canvases':bezae_canvas_audit(),
+            'sinaiticus_loci':report.get('philology_v09',{}).get('candidates',[]),
+            'facsimile_state':{'sinaiticus':'transcription_anchors_identified_image_not_retrieved',
+                'vatican':{'linked_verified':sum(x.get('mapping_status')=='linked_verified_manifest_canvas' for x in vatican_map),
+                    'unresolved':sum(x.get('mapping_status')!='linked_verified_manifest_canvas' for x in vatican_map),
+                    'status':'partial_manifest_canvas_mapping'},
+                'qumran':'scroll_fragment_line_anchors_catalogue_image_join_pending',
+                'all_visual_reviews':False}}
     if 'sbl' in contents and 'bezae' in contents:
         try:
             root=ET.fromstring(contents['sbl']);frame=[];ed={};key=None
@@ -170,6 +213,7 @@ def main():
                 rows.append({'order':i,'locus':'John '+k,'bezae_eligibility':reason,'sinai_eligibility':reason2,'bezae_vs_sbl':compare(a1,ed[k]),'bezae_vs_sinai':compare(a1,b1),'stephens_vs_sbl':compare(tr.get(k),ed[k])})
             pairs=['bezae_vs_sbl','bezae_vs_sinai','stephens_vs_sbl']
             report['philology_v09']=ph.analyse(contents,draw,ed,idx)
+            if 'external_v10' in report:report['external_v10']['sinaiticus_loci']=report['philology_v09'].get('candidates',[])
             report['sample']={'status':'verified_prefix','frame_n':len(frame),'n':len(rows),'seed':20261202,'legacy_prefix_n':len(old),'sinai_schema':si_status,'sinai_exact_markers':len(si or {}),'counts':{p:dict(Counter(x[p]['status'] for x in rows)) for p in pairs},'rows':rows,'scope':'Conservative encoded-word comparison, not diplomatic identity or semantic significance. No source text redistributed.'}
         except Exception as e:report['sample']={'status':'error','error_type':type(e).__name__}
     report['metrics']={'manuscripts_acquired_this_run':sum(r.get('kind')=='manuscript' and r['status']=='verified' for r in report['sources'].values()),'verified_files_this_run':sum(len(r['files']) for r in report['sources'].values() if r['status']=='verified'),'public_archive_files':sum(f['storage']=='public_archive' for r in report['sources'].values() if r['status']=='verified' for f in r['files']),'local_vault_files':sum(f['storage']=='local_vault' for r in report['sources'].values() if r['status']=='verified' for f in r['files']),'sample_n':report['sample'].get('n',0)}
@@ -181,6 +225,7 @@ def main():
             hist={k:v for k,v in report.items() if k!='sample'};hist['sample']={k:v for k,v in report['sample'].items() if k!='rows'}
             if 'philology_v09' in hist:hist['philology_v09']={k:v for k,v in hist['philology_v09'].items() if k not in ('rows','candidates')}
             if 'external_v09' in hist:hist['external_v09']={k:{a:b for a,b in v.items() if a!='files'} for k,v in hist['external_v09'].items()}
+            if 'external_v10' in hist:hist['external_v10']={k:{a:b for a,b in v.items() if a!='links'} for k,v in hist['external_v10'].items()}
             save(P/'results/history'/f'{run}-{attempt}.json',hist)
     print(json.dumps({'metrics':report['metrics'],'sources':{k:v['status'] for k,v in report['sources'].items()},'sample':{k:v for k,v in report['sample'].items() if k!='rows'}},ensure_ascii=False))
 if __name__=='__main__':main()

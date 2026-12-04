@@ -1,0 +1,62 @@
+{
+  "schema": "polycanon-facsimile-mapping/v1",
+  "generated_from": "Pinned transcription metadata, source catalogues and public IIIF manifests; see per-row evidence and status.",
+  "status_definitions": {
+    "linked": "A source identifier and an institutional viewer/manifest are associated; this does not mean the image was retrieved.",
+    "image_retrieved": "Image bytes were fetched and their URL, size and digest were recorded.",
+    "visually_checked": "A human reviewer compared the image with the diplomatic reading and recorded a review form."
+  },
+  "links": [
+    {
+      "witness": "Codex Sinaiticus / GA 01",
+      "locus": "John 1:18",
+      "transcription_id": "V-B36K1V18-36-JOHN",
+      "folio_anchor_ids": ["Q80-1r-2-36", "Q80-1r-2-37", "Q80-1r-2-38", "Q80-1r-2-39", "Q80-1r-2-40"],
+      "viewer": "https://www.codexsinaiticus.org/en/manuscript.aspx?__VIEWSTATEGENERATOR=01FB804F&book=36&lid=en&side=r&zoomSlider=0",
+      "mapping_status": "linked_transcription_anchor",
+      "link_identity_checked": false,
+      "image_retrieved": false,
+      "visually_checked": false
+    },
+    {
+      "witness": "Codex Bezae / GA 05",
+      "loci": ["John 7:53-8:11", "Mark 16:9-20"],
+      "folio_canvas_links": "results/bezae_canvases_v061.json",
+      "source_manifest": "https://cudl.lib.cam.ac.uk/iiif/MS-NN-00002-00041",
+      "mapping_status": "catalogued_canvas_links_manifest_recheck_pending",
+      "link_identity_checked": false,
+      "image_retrieved": false,
+      "visually_checked": false
+    },
+    {
+      "witness": "Codex Vaticanus / GA 03 / Vat. gr. 1209",
+      "loci": ["Matthew 6:13", "Mark 16", "John 1:18", "John 7-8", "Acts 8", "1 John 5"],
+      "transcription_source": "https://ntvmr.uni-muenster.de/community/api/transcript/get/",
+      "iiif_manifest": "https://digi.vatlib.it/iiif/MSS_Vat.gr.1209/manifest.json",
+      "mapping_status": "locus_transcription_markers_manifest_canvas_join_pending",
+      "link_identity_checked": false,
+      "image_retrieved": false,
+      "visually_checked": false
+    },
+    {
+      "witness": "Qumran / 1QIsa-a",
+      "locus": "Isaiah 53:11",
+      "anchors": "ETCBC/DSS scroll and fragment/line anchors; populated in the current audit receipt.",
+      "viewer": "https://dss.collections.imj.org.il/isaiah",
+      "mapping_status": "catalogue_link_fragment_to_image_join_pending",
+      "link_identity_checked": false,
+      "image_retrieved": false,
+      "visually_checked": false
+    },
+    {
+      "witness": "Qumran / 4Q37",
+      "locus": "Deuteronomy 32:8",
+      "anchors": "ETCBC/DSS scroll and fragment/line anchors; populated in the current audit receipt.",
+      "viewer": "https://www.deadseascrolls.org.il/explore-the-archive/manuscript/4Q37-1?locale=en_US",
+      "mapping_status": "catalogue_link_fragment_to_image_join_pending",
+      "link_identity_checked": false,
+      "image_retrieved": false,
+      "visually_checked": false
+    }
+  ]
+}

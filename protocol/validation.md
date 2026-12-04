@@ -1,5 +1,13 @@
 # Critérios de encerramento de dossiês
 
+## Complemento v0.10
+
+- Preservar o elemento diplomático e sua grafia, incluindo abreviações assinaladas como *nomina sacra*; registrar expansão apenas em camada lexical própria.
+- Expandir somente formas expressamente marcadas, pertencentes à lista morfológica controlada e concordantes com `lemma` e `corresp` do TEI. Casos sem confirmação ficam excluídos e contabilizados.
+- Calcular linha de base e camada de expansão no mesmo sorteio congelado de 240 loci; publicar denominadores e não comparáveis.
+- Para fac-símiles, registrar identidade do testemunho, fólio no manifesto e âncora de transcrição. Manter flags independentes para link validado, imagem recuperada e conferência visual humana.
+- Não atribuir revisão independente sem dois leitores humanos identificáveis de forma privada, attestation do segundo leitor, trilha com data e adjudicação separada. Uma mesma pessoa não pode ocupar ambos os papéis.
+
 | Dossiê | Objeto |
 |---|---|
 | Mateus 6:13 | Doxologia |

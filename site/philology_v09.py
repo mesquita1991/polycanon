@@ -80,6 +80,151 @@ def layer(blocks,kind):
     except ValueError as e:flags.append(str(e))
     result.update(flags=sorted(set(flags)),anchors=anchors,correction_sites=corrections)
     return result
+
+# Editorial expansion is kept in a separate layer from the recorded spelling.
+# The whitelist is intentionally small: each form is keyed to a lemma recorded
+# by the Sinaiticus TEI, and unrecognized or conflicting forms stay excluded.
+NOMINA_SACRA = {
+    'θϲ': ('θεός', 'G2316'), 'θν': ('θεός', 'G2316'),
+    'θυ': ('θεός', 'G2316'), 'θω': ('θεός', 'G2316'), 'θε': ('θεός', 'G2316'),
+    'κϲ': ('κύριος', 'G2962'), 'κυ': ('κύριος', 'G2962'),
+    'κν': ('κύριος', 'G2962'), 'κω': ('κύριος', 'G2962'), 'κε': ('κύριος', 'G2962'),
+    'χϲ': ('χριστός', 'G5547'), 'χυ': ('χριστός', 'G5547'),
+    'χν': ('χριστός', 'G5547'), 'χω': ('χριστός', 'G5547'), 'χε': ('χριστός', 'G5547'),
+    'ιϲ': ('Ἰησοῦς', 'G2424'), 'ιυ': ('Ἰησοῦς', 'G2424'),
+    'ιν': ('Ἰησοῦς', 'G2424'), 'ιω': ('Ἰησοῦς', 'G2424'), 'ιε': ('Ἰησοῦς', 'G2424'),
+    'πνα': ('πνεῦμα', 'G4151'), 'πνϲ': ('πνεῦμα', 'G4151'),
+    'πνι': ('πνεῦμα', 'G4151'), 'πνατος': ('πνεῦμα', 'G4151'),
+}
+NOMINA_SACRA_NORM = {nrm(k):v for k,v in NOMINA_SACRA.items()}
+def ns_surface(w):
+    """Return an allowed lexical expansion while retaining the diplomatic siglum."""
+    abbr=[x for x in w if tag(x)=='abbr']
+    if len(abbr)!=1 or len(list(w))!=1 or abbr[0].get('type')!='nomSac':
+        return None, {'status':'excluded_ambiguous_markup'}
+    a=abbr[0]
+    if len(list(a))!=1 or tag(a[0])!='hi' or a[0].get('rend')!='overline':
+        return None, {'status':'excluded_no_explicit_overline'}
+    form=''.join(a[0].itertext()).strip()
+    candidate=NOMINA_SACRA_NORM.get(nrm(form))
+    if not candidate:
+        return None, {'status':'excluded_unmapped_form','diplomatic_form':form}
+    expansion,strong=candidate
+    lemma=w.get('lemma','')
+    corresp=w.get('corresp','')
+    if ('strong:'+strong not in lemma and 'strong:'+strong not in corresp) or not corresp:
+        return None, {'status':'excluded_expansion_not_crosschecked','diplomatic_form':form}
+    if nrm(corresp)!=nrm(expansion):
+        return None, {'status':'excluded_conflicting_corresp','diplomatic_form':form}
+    return expansion, {'status':'expanded_controlled','diplomatic_form':form,
+        'expansion':expansion,'lemma_id':'strong:'+strong,'corresp_checked':True}
+
+def nomina_layer(blocks,kind):
+    """v0.10 paired lexical layer; v0.9.1 word eligibility remains untouched."""
+    result=layer(blocks,kind)
+    if result['status']=='eligible':return result['words'],[]
+    if not set(result.get('flags',[])) <= {'unresolved_word_markup:abbr'}:return None,[]
+    if len(blocks)!=1:return None,[]
+    # Re-read only blocks that failed solely because the word contains a
+    # whitelisted, explicitly marked and metadata-crosschecked nomen sacrum.
+    words=[];inventory=[];b=blocks[0]
+    if b.get('type') or b.get('part'):return None,[]
+    def walk(e,selected=False):
+        t=tag(e)
+        if t=='w':
+            expanded,detail=ns_surface(e)
+            if expanded is not None:
+                words.append(expanded);inventory.append(detail);return
+            s,flags=surface(e)
+            if s is None or any(x.startswith('unresolved_word_markup:abbr') for x in flags):
+                raise ValueError('unresolved_word')
+            if s:words.append(s)
+            elif not selected:raise ValueError('unexplained_empty')
+            return
+        if t=='app':
+            allowed={'firsthand'} if kind=='sinai' else {'p.m.','firsthand'}
+            orig=[c for c in e if tag(c)=='rdg' and c.get('type')=='orig' and c.get('hand') in allowed]
+            if len(orig)!=1:raise ValueError('ambiguous_original')
+            for c in orig[0]:walk(c,True)
+            return
+        if t in {'pb','cb','lb','pc'}:return
+        if t=='note' and e.get('type')=='hyphen':return
+        if t=='seg' and e.get('type')=='margin':return
+        if t in {'ab','rdg'}:
+            if (e.text or '').strip():raise ValueError('unencoded_text')
+            for c in e:
+                walk(c,selected)
+                if (c.tail or '').strip():raise ValueError('unencoded_tail')
+            return
+        raise ValueError('unresolved:'+t)
+    try:
+        walk(b)
+        if not words:raise ValueError('empty')
+        return words,inventory
+    except ValueError:return None,inventory
+
+def selected_reading_words(blocks,kind):
+    """Yield word elements from the same conservative first-hand layer as layer()."""
+    if len(blocks)!=1:return []
+    out=[]
+    def walk(e):
+        t=tag(e)
+        if t=='w':out.append(e);return
+        if t=='app':
+            allowed={'firsthand'} if kind=='sinai' else {'p.m.','firsthand'}
+            orig=[c for c in e if tag(c)=='rdg' and c.get('type')=='orig' and c.get('hand') in allowed]
+            if len(orig)!=1:raise ValueError('ambiguous_original')
+            for c in orig[0]:walk(c)
+            return
+        if t in {'pb','cb','lb','pc'} or (t=='note' and e.get('type')=='hyphen'):return
+        if t=='seg' and e.get('type')=='margin':return
+        if t in {'ab','rdg'}:
+            for c in e:walk(c)
+            return
+        raise ValueError('unresolved:'+t)
+    try:walk(blocks[0])
+    except ValueError:return []
+    return out
+
+def paired_nomina_report(root,idx,edition,draw):
+    sidx=sinai_index(root);rows=[];inventory=Counter();contexts=defaultdict(set)
+    for order,k in enumerate(draw,1):
+        ch,v=k.split(':')
+        for witness,blocks,kind in [('bezae',idx.get('B04K'+ch+'V'+v,[]),'bezae'),('sinai',sidx.get(k,[]),'sinai')]:
+            # Inventory is from the same 240 sampled loci, independent of
+            # pairwise eligibility, and includes only explicit nomSac tags.
+            for w in selected_reading_words(blocks,kind):
+                exp,meta=ns_surface(w)
+                abbr=next((a for a in w if tag(a)=='abbr' and a.get('type')=='nomSac'),None)
+                if abbr is not None:
+                    form=''.join(abbr.itertext()).strip();key=(witness,form,meta['status'])
+                    inventory[key]+=1;contexts[key].add(k)
+        b0=layer(idx.get('B04K'+ch+'V'+v,[]),'bezae')
+        s0=layer(sidx.get(k,[]),'sinai')
+        b1,bi=nomina_layer(idx.get('B04K'+ch+'V'+v,[]),'bezae')
+        s1,si=nomina_layer(sidx.get(k,[]),'sinai')
+        rows.append({'order':order,'locus':'John '+k,
+          'v091':compare(b0['words'],s0['words']),
+          'v10_nomina':compare(b1,s1),
+          'controlled_expansions':len(bi)+len(si)})
+    counts=lambda key:dict(Counter(r[key]['status'] for r in rows))
+    return {'status':'paired_same_sample','sample_n':len(draw),'profile':'v0.9.1_exclusions_vs_v0.10_controlled_nomina',
+      'baseline_counts':counts('v091'),'v10_counts':counts('v10_nomina'),
+      'inventory':[{'witness':k[0],'diplomatic_form':k[1],'decision':k[2],'occurrences':n,'sample_loci':sorted(contexts[k])} for k,n in sorted(inventory.items())],
+      'rows':rows,'semantic':'unreviewed','diplomatic':'unreviewed',
+      'note':'Controlled expansions affect lexical comparison only; encoded forms and v0.9.1 diplomatic eligibility are retained separately.'}
+
+def review_record_is_valid(record):
+    """Reject self-assignment and unsupported independent-review claims."""
+    a=record.get('reader_1',{});b=record.get('reader_2',{});adj=record.get('adjudication',{})
+    if record.get('independent_review_confirmed'):
+        if not a.get('reviewer_id_private') or not b.get('reviewer_id_private'):return False
+        if a['reviewer_id_private']==b['reviewer_id_private']:return False
+        if b['reviewer_id_private'] in {record.get('author_id_private'),record.get('primary_reader_id_private')}:return False
+        if b.get('human_attestation') is not True or not b.get('reviewed_at_utc'):return False
+        if not re.fullmatch(r'[0-9a-f]{64}',b.get('signature_sha256','')):return False
+        if adj.get('status') not in {'adjudication_pending','adjudicated','closed'}:return False
+    return True
 def edit(a,b):
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):
@@ -125,7 +270,23 @@ def vatican():
         b=download(VATICAN_IIIF,20_000_000);j=json.loads(b)
         canvases=[c for s in j.get('sequences',[]) for c in s.get('canvases',[])]+j.get('items',[])
         if not canvases:raise ValueError('no_canvases')
-        r['iiif']={**receipt(b,VATICAN_IIIF,'manifest'),'canvas_count':len(canvases),'status':'manifest_retrieved','locus_mapping':'pending'}
+        by_id={}
+        for c in canvases:
+            cid=str(c.get('@id') or c.get('id'));existing=by_id.get(cid)
+            if existing is None or (not existing.get('label') and c.get('label')):by_id[cid]=c
+        mapped=[]
+        for target in r['targets']:
+            for marker in target.get('verse_markers',[]):
+                xml_id=marker.get('xml_id') or ''
+                m=re.search(r'\.P(\d+)\.',xml_id)
+                if not m:continue
+                canvas_id='https://digi.vatlib.it/iiif/MSS_Vat.gr.1209/canvas/p'+m[1].zfill(4)
+                canvas=by_id.get(canvas_id)
+                mapped.append({'locus':marker.get('n'),'transcription_xml_id':xml_id,
+                    'transcription_page_marker':'P'+m[1],'canvas_id':canvas_id,
+                    'folio_label':canvas.get('label') if canvas else None,
+                    'mapping_status':'linked_verified_manifest_canvas' if canvas else 'unresolved_canvas_id'})
+        r['iiif']={**receipt(b,VATICAN_IIIF,'manifest'),'identity_label':j.get('label'),'canvas_count':len(canvases),'status':'manifest_retrieved','locus_mapping':'partial' if mapped else 'pending','mappings':mapped,'link_identity_checked':j.get('label')=='Vat.gr.1209','image_retrieved':False,'visual_review':False}
     except Exception as e:r['iiif']={'status':'error','url':VATICAN_IIIF,'error_type':type(e).__name__}
     return r
 def qumran(t,fetch_tree,git,read_tree,receipt_fn):
@@ -194,7 +355,17 @@ def self_test():
     assert surface(ET.fromstring('<w>δε<note type="hyphen"/>\n<lb break="no"/>κα</w>'))[0]=='δεκα'
     assert surface(ET.fromstring('<w>δε<lb break="no"/>\n  κα</w>'))[0]=='δεκα'
     assert surface(ET.fromstring('<w>δε κα</w>'))[0] is None
-    print('9 v0.9.1 self-tests passed')
+    good=ET.fromstring('<w lemma="strong:G2316" corresp="θεός"><abbr type="nomSac"><hi rend="overline">θϲ</hi></abbr></w>')
+    assert ns_surface(good)==('θεός',{'status':'expanded_controlled','diplomatic_form':'θϲ','expansion':'θεός','lemma_id':'strong:G2316','corresp_checked':True})
+    assert ns_surface(ET.fromstring('<w norm="θεός"><abbr type="nomSac"><hi rend="overline">θϲ</hi></abbr></w>'))[0] is None
+    assert ns_surface(ET.fromstring('<w lemma="strong:G2316" corresp="θεός"><abbr type="nomSac">θϲ</abbr></w>'))[0] is None
+    assert ns_surface(ET.fromstring('<w lemma="strong:G2316" corresp="θεός"><abbr type="num"><hi rend="overline">θϲ</hi></abbr></w>'))[0] is None
+    assert ns_surface(ET.fromstring('<w lemma="strong:G2316" corresp="κύριος"><abbr type="nomSac"><hi rend="overline">θϲ</hi></abbr></w>'))[0] is None
+    assert nomina_layer([ET.fromstring('<ab><w>⸆</w></ab>')],'sinai')[0] is None
+    assert nomina_layer([ET.fromstring('<ab><w>α</w><gap/></ab>')],'sinai')[0] is None
+    assert review_record_is_valid({'reader_1':{},'reader_2':{},'independent_review_confirmed':False})
+    assert not review_record_is_valid({'primary_reader_id_private':'r1','author_id_private':'r1','reader_1':{'reviewer_id_private':'r1'},'reader_2':{'reviewer_id_private':'r1','human_attestation':True,'reviewed_at_utc':'2026-12-04','signature_sha256':'0'*64},'adjudication':{'status':'adjudicated'},'independent_review_confirmed':True})
+    print('14 v0.10 philology self-tests passed')
 def analyse(contents,draw,ed,idx):
     report={'status':'not_run','profile':'firsthand-explicit-expansion-v2','sample_n':len(draw),'semantic':'unreviewed','diplomatic':'unreviewed','rows':[]}
     if 'sinai' not in contents:return report
@@ -222,4 +393,5 @@ def analyse(contents,draw,ed,idx):
         anchors=[x.get(XMLID) for x in e.iter() if tag(x) in {'pb','lb'} and x.get(XMLID)]
         candidates.append({'witness':'GA 01','xml_id':mid,'source_sha256':hashlib.sha256(contents['sinai']).hexdigest(),'anchors':anchors,'correction_sites':len(app),'hands':dict(hands),'status':'transcription_locus_identified','visual_review':False,'independent_review':False})
     report['candidates']=candidates;report['status']='computed'
+    report['nomina_sacra']=paired_nomina_report(root,idx,ed,draw)
     return report

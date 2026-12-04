@@ -1,4 +1,8 @@
-# Polycanon v0.7 — portal experimental
+# Polycanon v0.10 — portal experimental
+
+## v0.10
+
+O portal apresenta comparação pareada de nomina sacra na amostra fixa de 240 loci, inventário de formas e contexto, estados de ligação de fac-símile e ficha para revisão independente. A forma diplomática permanece separada da expansão e da normalização. Nenhuma revisão independente está confirmada até que um segundo leitor humano conclua e assine uma ficha distinta. O workflow valida a identidade do manifesto e os pares fólio/canvas do Bezae, além de mapear marcadores de página TEI do Vaticano para canvases do manifesto.
 
 Site estático de cinco páginas. Build: `python3 site/build.py` (Python 3, Git, sem dependências externas). Para rechecagem dos blobs licenciados em diretório temporário: `python3 site/build.py --audit`. Não publicar corpus ou imagens. O snapshot separa verificações históricas, rechecagem atual, persistência e revisão humana. O workflow executa a cada push em main, manualmente e diariamente às 10:17 UTC (07:17 BRT), sujeito à disponibilidade do GitHub Actions. Falha de rede aparece como status error; divergência de bytes como mismatch; não se promove evidência automaticamente. Alterações de encerramento exigem nova estrutura e validação de evidência. Não há certificado científico nem avaliação paleográfica automatizada.
 

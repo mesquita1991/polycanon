@@ -1,4 +1,10 @@
-# Polycanon — plataforma experimental v0.7
+# Polycanon — plataforma experimental v0.10
+
+## Versão cumulativa v0.10 (em validação)
+
+A v0.10 mantém a forma codificada dos *nomina sacra* e adiciona expansões lexicais controladas em camada separada. A comparação é pareada nos mesmos 240 loci da v0.9.1; abreviaturas sem marca explícita, lema e correspondência concordantes ficam excluídas. O mapa de imagens distingue âncora de transcrição, canvas vinculado, bytes de imagem recuperados e conferência visual. O protocolo de revisão está publicado, mas ainda não há segundo leitor humano registrado.
+
+Consulte [o recibo mais recente](results/incremental_latest.json), o [mapa de fac-símiles](protocol/facsimile_mappings_v010.json) e a [ficha de revisão independente](protocol/review_v010.json). A v0.10 só será considerada publicada após CI e GitHub Pages confirmados.
 
 Infraestrutura de crítica textual, proveniência documental e auditoria reproduzível das Escrituras. **Não certificada.**
 

@@ -1,0 +1,45 @@
+{
+  "schema": "polycanon-independent-review/v1",
+  "purpose": "Human review of a specific witness, passage, hand and reading; no automated result counts as a human review.",
+  "states": ["not_started", "assigned", "in_review", "submitted", "adjudication_pending", "adjudicated", "closed"],
+  "self_assignment_protection": {
+    "primary_reader_must_differ_from_second_reader": true,
+    "author_must_differ_from_second_reader": true,
+    "second_reader_must_attest_human_review": true,
+    "required_second_reader_fields": ["reviewer_id_private", "human_attestation", "reviewed_at_utc", "signature_sha256"],
+    "public_output": "Publish pseudonymous reviewer ID, attestation status, timestamp, criteria version and decision; keep identity and signature in an access-controlled record."
+  },
+  "criteria": [
+    "Confirm manuscript identity and institutional source.",
+    "Record locus, foliation, image/canvas URI and whether the image was actually retrieved.",
+    "Transcribe the visible diplomatic form without replacing it with an editorial norm.",
+    "Record hand, correction layer, damage, supplementation, uncertainty and abbreviation marks separately.",
+    "Keep lexical expansion, normalized agreement, diplomatic identity and semantic interpretation in separate fields.",
+    "Cite image region and explain each uncertain reading; do not infer omission from absent XML markers.",
+    "Second reader completes the same form without seeing the first reader's conclusion where practical.",
+    "Adjudicator records disagreements, evidence, rationale, date and resulting state; retain prior entries append-only."
+  ],
+  "blank_record": {
+    "dossier_id": "",
+    "witness_id": "",
+    "locus": "",
+    "source_revision_or_sha256": "",
+    "transcription_anchor": "",
+    "folio": "",
+    "canvas_or_image_uri": "",
+    "link_identity_checked": false,
+    "image_retrieved": false,
+    "visual_conference_completed": false,
+    "diplomatic_reading": "",
+    "normalized_reading": "",
+    "lexical_expansion": "",
+    "semantic_assessment": "unreviewed",
+    "reader_1": {"reviewer_id_private": "", "human_attestation": false, "reviewed_at_utc": "", "notes": ""},
+    "reader_2": {"reviewer_id_private": "", "human_attestation": false, "reviewed_at_utc": "", "signature_sha256": "", "notes": ""},
+    "adjudication": {"status": "not_started", "decision": "", "rationale": "", "adjudicator_id_private": "", "adjudicated_at_utc": "", "trail": []},
+    "independent_review_confirmed": false
+  },
+  "current_state": "not_started",
+  "independent_review_count": 0,
+  "note": "A second human reader has not yet completed a record. This protocol does not claim an independent review."
+}
