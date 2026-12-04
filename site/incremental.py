@@ -23,6 +23,20 @@ def read_tree(d,path):
     b=git(d,'show','FETCH_HEAD:'+path);verify(b,h);return b,h
 def receipt(path,b,h,storage):
     return {'path':path,'bytes':len(b),'git_blob_sha1':h,'sha256':digest(b),'storage':storage}
+def history_projection(report):
+    """Keep longitudinal summaries without the per-locus or link payloads."""
+    hist={k:v for k,v in report.items() if k!='sample'}
+    hist['sample']={k:v for k,v in report.get('sample',{}).items() if k!='rows'}
+    if 'philology_v09' in hist:
+        hist['philology_v09']={k:v for k,v in hist['philology_v09'].items() if k not in ('rows','candidates')}
+    if 'external_v09' in hist:
+        hist['external_v09']={k:{a:b for a,b in v.items() if a!='files'} for k,v in hist['external_v09'].items()}
+    if 'external_v10' in hist:
+        compact={}
+        for k,v in hist['external_v10'].items():
+            compact[k]=({a:b for a,b in v.items() if a!='links'} if isinstance(v,dict) else {'count':len(v)})
+        hist['external_v10']=compact
+    return hist
 def archive(path,b):
     path.parent.mkdir(parents=True,exist_ok=True)
     if path.exists():
@@ -116,7 +130,9 @@ def main():
         assert len(set(shuffle(range(878),20261202)[:240]))==240
         assert safe_words([ET.fromstring('<ab><app><w>x</w></app></ab>')])[0] is None
         assert safe_words([ET.fromstring('<ab><w>α</w><lb/><w>β</w></ab>')])[0]==['α','β']
-        print('8 self-tests passed');ph.self_test();return
+        print('8 self-tests passed');ph.self_test()
+        assert history_projection({'sample':{'rows':[1],'n':2},'external_v10':{'sinaiticus_loci':[1,2],'facsimile_state':{'all_visual_reviews':False}}})['external_v10']['sinaiticus_loci']=={'count':2}
+        print('history projection self-test passed');return
     if args.vault and not args.noncommercial:p.error('vault requires explicit --noncommercial confirmation')
     if args.vault and args.vault.resolve().is_relative_to(P):p.error('vault must be outside public repository')
     inv=load(P/'protocol/inventory.json');a=load(P/'results/bezae_acquisition_v061.json')
@@ -222,10 +238,7 @@ def main():
     else:
         save(P/'results/incremental_latest.json',report)
         if run and run.isdigit() and attempt.isdigit():
-            hist={k:v for k,v in report.items() if k!='sample'};hist['sample']={k:v for k,v in report['sample'].items() if k!='rows'}
-            if 'philology_v09' in hist:hist['philology_v09']={k:v for k,v in hist['philology_v09'].items() if k not in ('rows','candidates')}
-            if 'external_v09' in hist:hist['external_v09']={k:{a:b for a,b in v.items() if a!='files'} for k,v in hist['external_v09'].items()}
-            if 'external_v10' in hist:hist['external_v10']={k:{a:b for a,b in v.items() if a!='links'} for k,v in hist['external_v10'].items()}
+            hist=history_projection(report)
             save(P/'results/history'/f'{run}-{attempt}.json',hist)
     print(json.dumps({'metrics':report['metrics'],'sources':{k:v['status'] for k,v in report['sources'].items()},'sample':{k:v for k,v in report['sample'].items() if k!='rows'}},ensure_ascii=False))
 if __name__=='__main__':main()
